@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Library - User Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: #ffffff;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* LEFT PANEL */
+        .left {
+            flex: 1;
+            background: #fdfdfe;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 50px;
+        }
+
+        .illustration-container {
+            width: 80%;
+            max-width: 500px;
+            aspect-ratio: 1/1;
+            background: #e3f2fd;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        .illustration-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* RIGHT PANEL */
+        .right {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .icon-header {
+            font-size: 60px;
+            color: #2196f3;
+            margin-bottom: 20px;
+        }
+
+        .login-box h1 {
+            color: #2a3d54;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .login-box p {
+            color: #d32f2f;
+            font-weight: 600;
+            margin-bottom: 35px;
+            font-size: 16px;
+        }
+
+        .form-container {
+            text-align: left;
+            background: #f8f9fa;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            color: #d32f2f;
+            font-weight: 700;
+            margin-bottom: 10px;
+            font-size: 15px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 16px;
+            background: #ffffff;
+            transition: border-color 0.3s;
+        }
+
+        .toggle-pass {
+            position: absolute;
+            right: 15px;
+            bottom: 14px;
+            color: #777;
+            cursor: pointer;
+            font-size: 20px;
+            transition: 0.2s;
+        }
+
+        .toggle-pass:hover {
+            color: #2196f3;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #2196f3;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 15px;
+            transition: transform 0.2s, opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-login {
+            background: #2196f3;
+            color: white;
+        }
+
+        .btn-new {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .btn-forgot {
+            background: #ffccbc;
+            color: #d84315;
+            width: 100%;
+        }
+
+        .footer-text {
+            margin-top: 30px;
+            font-size: 13px;
+            color: #999;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <!-- LEFT PANEL -->
+        <div class="left">
+            <div class="illustration-container">
+                <img src="/static/user_login_illustration.png" alt="Library Illustration">
+            </div>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="right">
+            <div class="login-box">
+                <div class="icon-header">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <h1>Library - User Login</h1>
+                <p>Access your library account</p>
+
+                <div class="form-container">
+                    <div>
+                        <div class="form-group">
+                            <label>Username:</label>
+                            <input type="text" id="loginUser" name="u_usr" placeholder="Enter username" autocomplete="off" oninput="this.value = this.value.replace(/[^a-zA-Z]/g, '')">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Password:</label>
+                            <input type="text" id="loginPass" name="u_pwd" placeholder="Enter password" autocomplete="off" style="-webkit-text-security: disc;">
+                            <i class="fas fa-eye toggle-pass" id="toggleP" onclick="togglePassword('loginPass', 'toggleP')"></i>
+                        </div>
+
+                        <div class="btn-row">
+                            <button type="button" class="btn btn-login" onclick="userLogin()">
+                                <i class="fas fa-sign-in-alt"></i> Login
+                            </button>
+                            <button type="button" class="btn btn-new" onclick="location.href=`{{ url_for('user_reg') }}`">
+                                <i class="fas fa-user-plus"></i> New User?
+                            </button>
+                        </div>
+
+                        <button type="button" class="btn btn-forgot" onclick="location.href='/forgot_password'">
+                            <i class="fas fa-key"></i> Forgot Password?
+                        </button>
+                    </div>
+                </div>
+
+                <div class="footer-text">
+                    &copy; Library Management System
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword(inputId, iconId) {
+            const input = document.getElementById(inputId);
+            const icon = document.getElementById(iconId);
+            if (input.style.webkitTextSecurity === "disc" || input.style.webkitTextSecurity === "") {
+                input.style.webkitTextSecurity = "none";
+                icon.classList.remove("fa-eye");
+                icon.classList.add("fa-eye-slash");
+            } else {
+                input.style.webkitTextSecurity = "disc";
+                icon.classList.remove("fa-eye-slash");
+                icon.classList.add("fa-eye");
+            }
+        }
+
+        function userLogin() {
+            const user = document.getElementById("loginUser").value;
+            const pass = document.getElementById("loginPass").value;
+
+            if (user === "" || pass === "") {
+                alert("Please fill all fields");
+                return;
+            }
+
+            // In a real app, you would verify against database
+            window.location.href = "{{ url_for('index') }}";
+        }
+    </script>
+</body>
+
+</html>

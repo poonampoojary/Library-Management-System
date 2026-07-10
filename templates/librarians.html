@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Library Management System</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+        }
+
+        /* HEADER */
+        .header {
+            background: #ffffff;
+            padding: 15px 30px;
+            font-size: 22px;
+            font-weight: bold;
+            color: #2a7bd6;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logout {
+            background: #ff4d4d;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            box-sizing: border-box;
+            width: 220px;
+            height: 100vh;
+            background: #ffffff;
+            position: fixed;
+            border-right: 1px solid #ddd;
+            padding: 15px;
+        }
+
+        .sidebar a {
+            box-sizing: border-box;
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            background: #fff;
+            color: black;
+            text-decoration: none;
+            text-align: left;
+            border-radius: 5px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .sidebar a:hover {
+            background: #e3f2fd;
+        }
+
+        /* MAIN */
+        .main {
+            margin-left: 220px;
+            padding: 30px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            color: #2a7bd6;
+            margin-bottom: 20px;
+        }
+
+        .top-buttons {
+            margin-bottom: 15px;
+        }
+
+        .top-buttons button {
+            padding: 6px 12px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        /* TABLE */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #f0f0f0;
+        }
+
+        .selected {
+            background: #cce5ff !important;
+        }
+
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content {
+            background: #ffffff;
+            width: 400px;
+            padding: 20px 25px;
+            border-radius: 6px;
+            position: absolute;
+            top: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 6px;
+            border: 1px solid #ccc;
+        }
+
+        .modal-buttons {
+            margin-top: 15px;
+        }
+
+        .modal-buttons button {
+            padding: 6px 12px;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <div>Library Management System</div>
+        <button class="logout" onclick="logout()">Logout</button>
+    </div>
+
+    <!-- ✅ UPDATED SIDEBAR WITH LOCATION -->
+    <div class="container">
+        <div class="sidebar">
+            <a href="{{ url_for('admin') }}">🏠 Dashboard</a>
+            <a href="{{ url_for('books') }}">📚 Books</a>
+            <a href="{{ url_for('members') }}">👥 Members</a>
+            <a href="{{ url_for('issues') }}">📖 Issue/Return</a>
+            <a href="{{ url_for('librarians') }}">👤 Librarians</a>
+            <a href="{{ url_for('report') }}">📊 Reports</a>
+        </div>
+    </div>
+
+    <div class="main">
+        <div class="page-title">Librarians Management</div>
+
+        <div class="top-buttons">
+            <button onclick="openModal()">Add Librarian</button>
+            <button onclick="deactivateLibrarian()">Deactivate</button>
+            <button onclick="refreshTable()">Refresh</button>
+        </div>
+
+        <table id="librarianTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Created Date</th>
+                    <th>Last Login</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for librarian in librarians %}
+                <tr data-id="{{ librarian.id }}">
+                    <td>{{ librarian.id }}</td>
+                    <td>{{ librarian.username }}</td>
+                    <td>{{ librarian.email }}</td>
+                    <td>{{ librarian.joined_date }}</td>
+                    <td>{{ librarian.last_login or 'Never' }}</td>
+                    <td>{{ librarian.status }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- MODAL -->
+    <div id="librarianModal" class="modal">
+        <div class="modal-content">
+            <h3>Add New Librarian</h3>
+
+            <div class="form-group">
+                <label>Username:</label>
+                <input type="text" id="username" autocomplete="off" oninput="this.value = this.value.replace(/[^a-zA-Z ]/g, '')">
+            </div>
+
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" id="email" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+                <label>Temporary Password:</label>
+                <input type="text" id="password" autocomplete="new-password">
+                <br><br>
+                <button onclick="generatePassword()">Generate Password</button>
+            </div>
+
+            <div class="modal-buttons">
+                <button onclick="createAccount()">Create Account</button>
+                <button onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function logout() {
+            window.location.href = "{{ url_for('login') }}";
+        }
+
+        let selectedRow = null;
+
+        document.getElementById("librarianTable").addEventListener("click", function (e) {
+            let target = e.target;
+            while (target && target.nodeName !== "TR") {
+                target = target.parentNode;
+            }
+            if (target && target.parentNode.nodeName === 'TBODY') {
+                if (selectedRow) selectedRow.classList.remove("selected");
+                selectedRow = target;
+                selectedRow.classList.add("selected");
+            }
+        });
+
+        function openModal() {
+            document.getElementById("librarianModal").style.display = "block";
+        }
+
+        function closeModal() {
+            document.getElementById("librarianModal").style.display = "none";
+        }
+
+        function generatePassword() {
+            const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+            let password = "";
+            for (let i = 0; i < 8; i++) {
+                password += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById("password").value = password;
+        }
+
+        function createAccount() {
+            let username = document.getElementById("username").value;
+            let email = document.getElementById("email").value;
+            let password = document.getElementById("password").value;
+
+            if (username === "" || email === "" || password === "") {
+                alert("Please fill all fields");
+                return;
+            }
+
+            fetch('/add_librarian', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, email, password })
+            }).then(res => res.json()).then(data => {
+                if (data.status === 'success') {
+                    alert("Account Created");
+                    location.reload();
+                }
+            });
+        }
+
+        function deactivateLibrarian() {
+            if (!selectedRow) {
+                alert("Please select a librarian first");
+                return;
+            }
+            let id = selectedRow.getAttribute("data-id");
+            let name = selectedRow.cells[1].innerText;
+            
+            if (!confirm("Are you sure you want to deactivate and remove '" + name + "'?")) return;
+
+            fetch('/deactivate_librarian', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: id })
+            }).then(res => res.json()).then(data => {
+                if (data.status === 'success') {
+                    alert("Librarian '" + name + "' has been deactivated and removed.");
+                    location.reload();
+                } else {
+                    alert("Error: " + data.message);
+                }
+            });
+        }
+
+        function refreshTable() {
+            location.reload();
+        }
+
+        window.onclick = function (event) {
+            let modal = document.getElementById("librarianModal");
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+
+</body>
+
+</html>

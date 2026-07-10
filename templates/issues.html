@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Issue/Return Books</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      margin: 0;
+      background: #f4f6f9;
+    }
+
+    .header {
+      background: #fff;
+      padding: 15px;
+      font-size: 22px;
+      font-weight: bold;
+      color: #2b7cd3;
+      border-bottom: 1px solid #ccc;
+    }
+
+    .container {
+      display: flex;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      box-sizing: border-box;
+      width: 220px;
+      min-height: 100vh;
+      background: #ffffff;
+      border-right: 1px solid #ddd;
+      padding: 15px;
+    }
+
+    .sidebar a {
+      box-sizing: border-box;
+      display: block;
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #ddd;
+      background: #fff;
+      color: black;
+      text-decoration: none;
+      text-align: left;
+      border-radius: 5px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .sidebar a:hover {
+      background: #e3f2fd;
+    }
+
+    .main {
+      flex: 1;
+      padding: 20px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #2b7cd3;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      margin-bottom: 10px;
+    }
+
+    .tab {
+      padding: 8px 15px;
+      border: none;
+      background: #eee;
+      margin-right: 5px;
+      cursor: pointer;
+    }
+
+    .tab.active {
+      background: #2b7cd3;
+      color: #fff;
+    }
+
+    .tab-content {
+      display: none;
+      background: #fff;
+      padding: 15px;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+    }
+
+    th {
+      background: #eee;
+    }
+
+    .overdue {
+      background: #ffd6d6;
+    }
+
+    .top-buttons {
+      text-align: right;
+      margin-bottom: 10px;
+    }
+
+    .top-buttons button {
+      padding: 6px 12px;
+      margin-left: 5px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header" style="display: flex; justify-content: space-between; align-items: center;">
+    <div>Library Management System</div>
+    <button onclick="logout()"
+      style="background: #ff4d4d; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer;">Logout</button>
+  </div>
+
+  <div class="container">
+
+    <div class="sidebar">
+      <a href="{{ url_for('admin') }}">🏠 Dashboard</a>
+      <a href="{{ url_for('books') }}">📚 Books</a>
+      <a href="{{ url_for('members') }}">👥 Members</a>
+      <a href="{{ url_for('issues') }}">📖 Issue/Return</a>
+      <a href="{{ url_for('librarians') }}">👤 Librarians</a>
+      <a href="{{ url_for('report') }}">📊 Reports</a>
+    </div>
+
+    <div class="main">
+
+      <h2>Issue/Return Books</h2>
+
+      <div class="tabs">
+        <button class="tab active" onclick="openTab(0)">Issue Book</button>
+        <button class="tab" onclick="openTab(1)">Return Book</button>
+        <button class="tab" onclick="openTab(2)">Currently Issued</button>
+      </div>
+
+      <!-- ISSUE BOOK -->
+      <div class="tab-content active" id="issueForm">
+        <div style="display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; margin-bottom: 12px; overflow-x: auto; padding-bottom: 5px;">
+          <input type="text" id="bookTitle" list="bookList" placeholder="Book Title" 
+                 style="flex: 2; min-width: 140px; padding: 10px 8px; font-size: 15px; border: 1px solid #2b7cd3; border-radius: 4px;"
+                 oninput="checkAuthor()">
+          <datalist id="bookList">
+            {% for book in books %}
+            <option value="{{ book.title }}">
+            {% endfor %}
+          </datalist>
+
+          <input type="text" id="author" placeholder="Author" readonly
+                 style="flex: 1.5; min-width: 120px; padding: 10px 8px; font-size: 15px; border: 1px solid #ccc; border-radius: 4px; background: #f9f9f9;">
+
+          <input type="text" id="memberName" placeholder="Member Name" 
+                 style="flex: 1.5; min-width: 120px; padding: 10px 8px; font-size: 15px; border: 1px solid #2b7cd3; border-radius: 4px;"
+                 oninput="this.value = this.value.replace(/[^a-zA-Z\s]/g, '')">
+
+          <input type="number" id="days" placeholder="Days" value="14" min="1" max="365"
+                 style="width: 65px; padding: 10px 5px; font-size: 15px; border: 1px solid #2b7cd3; border-radius: 4px;">
+
+          <button onclick="issueBook()" style="padding: 10px 15px; font-size: 15px; background: #2b7cd3; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; white-space: nowrap;">
+            Issue Book
+          </button>
+        </div>
+        
+        <div id="selectionStatus" style="margin-bottom: 5px; display: none; align-items: center; gap: 6px; color: #2e7d32; font-size: 13px; font-weight: bold;">
+            <div style="width: 18px; height: 18px; border: 1.5px solid #2e7d32; border-radius: 3px; display: flex; justify-content: center; align-items: center; background: #e8f5e9;">
+                <span style="font-size: 12px;">✓</span>
+            </div>
+            Book Selected!
+        </div>
+      </div>
+
+      <!-- RETURN BOOK -->
+      <div class="tab-content">
+        <table>
+          <thead>
+            <tr>
+              <th>Select</th>
+              <th>Book</th>
+              <th>Member</th>
+              <th>Due Date</th>
+            </tr>
+          </thead>
+          <tbody id="returnTable">
+            {% for issue in issues if issue.status != 'RETURNED' %}
+            <tr data-id="{{ issue.id }}" data-due="{{ issue.due_date }}">
+              <td><input type="checkbox" value="{{ issue.id }}"></td>
+              <td>{{ issue.book_title }}</td>
+              <td>{{ issue.member_name }}</td>
+              <td>{{ issue.due_date }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <br>
+        <button onclick="returnBook()" style="padding: 10px 20px;">Return Selected Book</button>
+      </div>
+
+      <!-- CURRENTLY ISSUED -->
+      <div class="tab-content">
+
+        <div class="top-buttons">
+          <button onclick="downloadPDF()" style="background: #2e7d32; color: white;">Download Report (PDF)</button>
+          <button onclick="sendReminder()">Send Overdue Reminders</button>
+          <button onclick="refreshData()">Refresh</button>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Book Title</th>
+              <th>Author</th>
+              <th>Member Name</th>
+              <th>Issue Date</th>
+              <th>Due Date</th>
+              <th>Return Date</th>
+              <th>Fine</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="issuedTable">
+            {% for issue in issues %}
+            <tr class="{{ 'overdue' if issue.status == 'OVERDUE' else '' }}">
+              <td>{{ issue.book_title }}</td>
+              <td>{{ issue.author }}</td>
+              <td>{{ issue.member_name }}</td>
+              <td>{{ issue.issue_date }}</td>
+              <td>{{ issue.due_date }}</td>
+              <td>{{ issue.return_date }}</td>
+              <td>₹{{ issue.fine or 0 }}</td>
+              <td>{{ issue.status }}</td>
+              <td>
+                <button onclick="downloadRowPDF(this)" style="background:#1565c0;color:#fff;border:none;padding:4px 8px;border-radius:3px;cursor:pointer;font-size:12px;" title="Download PDF">📥</button>
+                <button onclick="sendRowReminder(this)" style="background:#e65100;color:#fff;border:none;padding:4px 8px;border-radius:3px;cursor:pointer;font-size:12px;" title="Send Reminder">📧</button>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div style="margin-top: 15px; text-align: right;">
+            <button onclick="downloadPDF()" style="background: #2e7d32; color: white; padding: 10px 20px;">Download Full Report (PDF)</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function logout() {
+      window.location.href = "{{ url_for('login') }}";
+    }
+
+    function openTab(index) {
+      let tabs = document.querySelectorAll(".tab");
+      let content = document.querySelectorAll(".tab-content");
+
+      tabs.forEach(t => t.classList.remove("active"));
+      content.forEach(c => c.classList.remove("active"));
+
+      tabs[index].classList.add("active");
+      content[index].classList.add("active");
+    }
+
+    const booksData = [
+      /* {% for book in books %} */
+      { title: "{{ book.title }}", author: "{{ book.author }}" },
+      /* {% endfor %} */
+    ];
+
+    function checkAuthor() {
+      const titleInput = document.getElementById("bookTitle").value;
+      const authorInput = document.getElementById("author");
+      const statusDiv = document.getElementById("selectionStatus");
+      
+      const book = booksData.find(b => b.title === titleInput);
+      if (book) {
+        authorInput.value = book.author;
+        statusDiv.style.display = "flex";
+      } else {
+        authorInput.value = "";
+        statusDiv.style.display = "none";
+      }
+    }
+
+    function issueBook() {
+      let title = document.getElementById("bookTitle").value;
+      let author = document.getElementById("author").value;
+      let member = document.getElementById("memberName").value;
+      let days = document.getElementById("days").value;
+
+      if (!title || !author || !member || !days) {
+        alert("Fill all fields");
+        return;
+      }
+
+      fetch('/issue_book', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, author, member, days })
+      }).then(res => res.json()).then(data => {
+        if (data.status === 'success') {
+          alert("Book Issued");
+          location.reload();
+        }
+      });
+    }
+
+    function returnBook() {
+      let checks = document.querySelectorAll("#returnTable input:checked");
+      if (checks.length === 0) {
+        alert("Select a book first");
+        return;
+      }
+
+      let totalFine = 0;
+      let selectedIds = [];
+      
+      checks.forEach(c => {
+        let row = c.closest("tr");
+        let dueDate = new Date(row.getAttribute("data-due"));
+        let today = new Date();
+        today.setHours(0,0,0,0);
+        
+        let diffTime = today - dueDate;
+        let diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        if (diffDays > 0) {
+          totalFine += diffDays * 2;
+        }
+        selectedIds.push(c.value);
+      });
+
+      let msg = totalFine > 0 ? `Total Fine: ₹${totalFine}. Confirm return?` : "Confirm return?";
+      if (!confirm(msg)) return;
+
+      let promises = selectedIds.map(id => {
+        return fetch('/return_book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: id })
+        });
+      });
+
+      Promise.all(promises).then(responses => {
+          alert("Book(s) Returned Successfully");
+          location.reload();
+      });
+    }
+
+    function refreshData() {
+      location.reload();
+    }
+
+    function sendReminder() {
+      alert("Overdue reminders sent successfully to all members!");
+    }
+
+    function downloadPDF() {
+      let table = document.getElementById("issuedTable").closest("table");
+      let printWin = window.open('', '_blank');
+      printWin.document.write('<html><head><title>Issued Books Report</title>');
+      printWin.document.write('<style>body{font-family:Arial,sans-serif;padding:20px;}h2{color:#2a7bd6;text-align:center;}table{width:100%;border-collapse:collapse;margin-top:15px;}th,td{padding:10px;border:1px solid #ddd;text-align:left;}th{background:#2a7bd6;color:white;}.actions-col{display:none;}</style>');
+      printWin.document.write('</head><body>');
+      printWin.document.write('<h2>📚 Library Management System - Issued Books Report</h2>');
+      printWin.document.write('<p>Generated on: ' + new Date().toLocaleString() + '</p>');
+      let clone = table.cloneNode(true);
+      // Remove actions column from clone
+      clone.querySelectorAll('tr').forEach(row => {
+        let cells = row.querySelectorAll('th, td');
+        if (cells.length > 0) cells[cells.length - 1].remove();
+      });
+      printWin.document.write(clone.outerHTML);
+      printWin.document.write('</body></html>');
+      printWin.document.close();
+      printWin.print();
+    }
+
+    function downloadRowPDF(btn) {
+      let row = btn.closest('tr');
+      let cells = row.querySelectorAll('td');
+      let data = {
+        bookTitle: cells[0].innerText,
+        author: cells[1].innerText,
+        member: cells[2].innerText,
+        issueDate: cells[3].innerText,
+        dueDate: cells[4].innerText,
+        returnDate: cells[5].innerText,
+        fine: cells[6].innerText,
+        status: cells[7].innerText
+      };
+
+      let printWin = window.open('', '_blank');
+      printWin.document.write('<html><head><title>Issue Receipt - ' + data.bookTitle + '</title>');
+      printWin.document.write('<style>body{font-family:Arial,sans-serif;padding:30px;max-width:600px;margin:0 auto;}h2{color:#2a7bd6;text-align:center;border-bottom:2px solid #2a7bd6;padding-bottom:10px;}table{width:100%;margin-top:20px;}td{padding:8px;border-bottom:1px solid #eee;}.label{font-weight:bold;color:#555;width:40%;}.value{color:#333;}</style>');
+      printWin.document.write('</head><body>');
+      printWin.document.write('<h2>📚 Book Issue Receipt</h2>');
+      printWin.document.write('<table>');
+      printWin.document.write('<tr><td class="label">Book Title:</td><td class="value">' + data.bookTitle + '</td></tr>');
+      printWin.document.write('<tr><td class="label">Author:</td><td class="value">' + data.author + '</td></tr>');
+      printWin.document.write('<tr><td class="label">Member:</td><td class="value">' + data.member + '</td></tr>');
+      printWin.document.write('<tr><td class="label">Issue Date:</td><td class="value">' + data.issueDate + '</td></tr>');
+      printWin.document.write('<tr><td class="label">Due Date:</td><td class="value">' + data.dueDate + '</td></tr>');
+      printWin.document.write('<tr><td class="label">Return Date:</td><td class="value">' + data.returnDate + '</td></tr>');
+      printWin.document.write('<tr><td class="label">Fine:</td><td class="value">' + data.fine + '</td></tr>');
+      printWin.document.write('<tr><td class="label">Status:</td><td class="value">' + data.status + '</td></tr>');
+      printWin.document.write('</table>');
+      printWin.document.write('<p style="margin-top:30px;text-align:center;color:#888;">Generated on: ' + new Date().toLocaleString() + '</p>');
+      printWin.document.write('</body></html>');
+      printWin.document.close();
+      printWin.print();
+    }
+
+    function sendRowReminder(btn) {
+      let row = btn.closest('tr');
+      let cells = row.querySelectorAll('td');
+      let member = cells[2].innerText;
+      let book = cells[0].innerText;
+      let dueDate = cells[4].innerText;
+      alert('Reminder sent to "' + member + '" for book "' + book + '" (Due: ' + dueDate + ')');
+    }
+  </script>
+
+</body>
+
+</html>

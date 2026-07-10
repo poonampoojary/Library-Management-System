@@ -1,0 +1,14 @@
+{
+  "source_directories": [
+    "C:/Users/Poonam/OneDrive/Desktop/library management"
+  ],
+  "search_path": [
+    "C:/Users/Poonam/OneDrive/Desktop/library management",
+    "C:/Users/Poonam/AppData/Roaming/Python/Python314/site-packages",
+    "C:/Program Files/Python314/Lib/site-packages"
+  ],
+  "site_package_search_strategy": "all",
+  "exclude": [
+    ".*/__pycache__/.*"
+  ]
+}

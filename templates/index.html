@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Library - Browse Books</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #f0f2f5;
+            color: #333;
+        }
+
+        /* TOP NAVIGATION */
+        .navbar {
+            background: #1a73e8;
+            color: white;
+            padding: 12px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .search-container {
+            flex: 0 1 500px;
+            position: relative;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 10px 15px 10px 40px;
+            border-radius: 25px;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 1);
+            color: #333;
+        }
+
+        .search-container i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #777;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .profile {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .profile i {
+            font-size: 18px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px;
+            border-radius: 50%;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 6px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: white;
+            color: #1a73e8;
+        }
+
+        /* MAIN CONTENT */
+        .container {
+            padding: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 10px;
+        }
+
+        .section-header h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1a73e8;
+        }
+
+        /* BOOK GRID */
+        .book-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 30px;
+        }
+
+        .book-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .book-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .book-img {
+            width: 100%;
+            height: 140px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ced4da;
+            font-size: 40px;
+            overflow: hidden;
+        }
+
+        .book-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .book-card h4 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: #2c3e50;
+            text-transform: uppercase;
+        }
+
+        .author {
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+
+        .meta-tags {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 15px;
+        }
+
+        .tag {
+            font-size: 11px;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-weight: 600;
+        }
+
+        .tag-category {
+            background: #eef2f7;
+            color: #5d6d7e;
+            border: 1px solid #d5dbdb;
+        }
+
+        .tag-available {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .tag-out {
+            background: #ffebee;
+            color: #c62828;
+        }
+
+        .btn-borrow {
+            width: 100%;
+            padding: 10px;
+            background: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: auto;
+        }
+
+        .btn-borrow:hover {
+            background: #1557b0;
+        }
+
+        .btn-borrow:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* MODAL STYLES (MATCHING REFERENCE) */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4);
+            display: none; justify-content: center; align-items: center;
+            z-index: 2000;
+        }
+        .modal-content {
+            background: #f7f9fa;
+            padding: 20px;
+            width: 400px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            font-family: Arial, sans-serif;
+            border: 1px solid #ccc;
+        }
+        .modal-header {
+            font-size: 18px;
+            font-weight: bold;
+            color: #000;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+        .modal-group {
+            margin-bottom: 15px;
+        }
+        .modal-group label {
+            display: block;
+            margin-bottom: 4px;
+            color: #000;
+            font-size: 14px;
+        }
+        .modal-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #aaa;
+            font-size: 14px;
+            background: #fff;
+            outline: none;
+        }
+        .modal-group input:focus {
+            border-color: #2196F3;
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 25px;
+        }
+        .modal-actions button {
+            padding: 8px 24px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-confirm {
+            background: #2196F3;
+            color: white;
+        }
+        .btn-confirm:hover { background: #1976D2; }
+        .btn-cancel {
+            background: #f1f3f4;
+            color: #000;
+        }
+        .btn-cancel:hover { background: #e0e0e0; }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="logo">
+            <i class="fas fa-book-reader"></i>
+            <span>Library - Browse Books</span>
+        </div>
+
+        <div class="search-container">
+            <i class="fas fa-search"></i>
+            <input type="text" id="searchInput" onkeyup="searchBooks()" placeholder="Search by title, author or category...">
+        </div>
+
+        <div class="nav-actions">
+            <div class="profile">
+                <i class="fas fa-user"></i>
+                <span>User</span>
+            </div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="section-header">
+            <i class="fas fa-th-large"></i>
+            <h2>Available Books</h2>
+        </div>
+
+        <div class="book-grid" id="bookGrid">
+            {% for book in books %}
+            <div class="book-card">
+                <div class="book-img">
+                    {% if book.image %}
+                    <img src="{{ book.image }}" alt="{{ book.title }}">
+                    {% else %}
+                    <i class="fas fa-book"></i>
+                    {% endif %}
+                </div>
+                <div class="info">
+                    <h4>{{ book.title }}</h4>
+                    <p class="author">by {{ book.author }}</p>
+                    <div class="meta-tags">
+                        <span class="tag tag-category">{{ book.category }}</span>
+                        <span class="tag {{ 'tag-available' if book.available > 0 else 'tag-out' }}">
+                            {{ book.available }} available
+                        </span>
+                    </div>
+                </div>
+                <button class="btn-borrow" {{ "disabled" if book.available <= 0 else "" }} 
+                        onclick="borrowBook('{{ book.title }}', '{{ book.author }}')"
+                        data-id="{{ book.id }}">
+                    {{ "Out of Stock" if book.available <= 0 else "Borrow Book" }}
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Borrow Modal -->
+    <div id="borrowModal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header" id="modalTitle">Borrow Book</div>
+            
+            <div class="modal-group">
+                <label>Member Name*</label>
+                <input type="text" id="modalMember" autocomplete="off" oninput="this.value = this.value.toLowerCase().replace(/[^a-z\s]/g, '')">
+            </div>
+            <div class="modal-group">
+                <label>Number of Days*</label>
+                <input type="number" id="modalDays" value="14" min="1">
+            </div>
+            
+            <div class="modal-actions">
+                <button class="btn-confirm" onclick="submitBorrow()">Save</button>
+                <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentBorrowBook = null;
+
+        function borrowBook(title, author) {
+            currentBorrowBook = { title, author };
+            document.getElementById('modalTitle').innerText = `Borrow: ${title}`;
+            document.getElementById('modalMember').value = '';
+            document.getElementById('modalDays').value = '14';
+            document.getElementById('borrowModal').style.display = 'flex';
+            document.getElementById('modalMember').focus();
+        }
+
+        function closeModal() {
+            document.getElementById('borrowModal').style.display = 'none';
+            currentBorrowBook = null;
+        }
+
+        function submitBorrow() {
+            if (!currentBorrowBook) return;
+            
+            let member = document.getElementById('modalMember').value.trim();
+            let days = document.getElementById('modalDays').value;
+
+            if (!member) {
+                alert("Please enter a Member Name.");
+                return;
+            }
+            if (!days || isNaN(days) || days <= 0) {
+                alert("Please enter a valid number of days.");
+                return;
+            }
+
+            const { title, author } = currentBorrowBook;
+            
+            fetch('/issue_book', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, author, member, days })
+            }).then(res => res.json()).then(data => {
+                if (data.status === 'success') {
+                    alert(`Book successfully issued to ${member} for ${days} days!`);
+                    location.reload();
+                } else {
+                    alert("Error: " + data.message);
+                }
+            });
+            closeModal();
+        }
+
+        function searchBooks() {
+            let input = document.getElementById('searchInput').value.toLowerCase();
+            let cards = document.querySelectorAll('.book-card');
+            
+            cards.forEach(card => {
+                let text = card.innerText.toLowerCase();
+                card.style.display = text.includes(input) ? "flex" : "none";
+            });
+        }
+
+        function logout() {
+            window.location.href = `{{ url_for('login') }}`;
+        }
+    </script>
+
+</body>
+
+</html>

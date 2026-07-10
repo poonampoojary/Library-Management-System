@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Library Management System</title>
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; font-family:"Segoe UI", Arial, sans-serif; }
+        body { height: 100vh; display: flex; overflow: hidden; }
+        
+        .left-panel {
+            flex: 1;
+            background: #2a7bd6;
+            color: white;
+            position: relative;
+            padding: 50px 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Background decorative circles */
+        .circle-1 {
+            position: absolute; width: 400px; height: 400px;
+            border-radius: 50%; background: rgba(255,255,255,0.05);
+            top: -100px; right: -100px;
+        }
+        .circle-2 {
+            position: absolute; width: 500px; height: 500px;
+            border-radius: 50%; background: rgba(255,255,255,0.05);
+            bottom: -150px; left: -150px;
+        }
+
+        .left-content { position: relative; z-index: 10; max-width: 450px; }
+        
+        .sys-title {
+            font-size: 11px; letter-spacing: 2px;
+            font-weight: bold; margin-bottom: 15px;
+            color: rgba(255,255,255,0.8);
+            text-transform: uppercase;
+        }
+        
+        .welcome-title {
+            font-size: 42px; font-weight: 800;
+            line-height: 1.1; margin-bottom: 20px;
+        }
+        
+        .welcome-desc {
+            font-size: 15px; line-height: 1.6;
+            color: rgba(255,255,255,0.8); margin-bottom: 40px;
+        }
+        
+        .feature-boxes {
+            display: flex; gap: 15px;
+        }
+        
+        .f-box {
+            background: rgba(255,255,255,0.15);
+            padding: 10px 15px; border-radius: 8px;
+            text-align: center; font-size: 13px; font-weight: 500;
+            backdrop-filter: blur(5px);
+            min-width: 80px;
+        }
+        .f-box span { display: block; font-size: 20px; margin-bottom: 5px; }
+
+        .right-panel {
+            flex: 1;
+            background: #f4f6f9;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-container { width: 100%; max-width: 440px; margin-bottom: 30px; }
+
+        .select-text {
+            text-align: center; color: #78909c; font-size: 13px; font-weight: 700;
+            letter-spacing: 1px; text-transform: uppercase; margin-bottom: 25px;
+        }
+
+        .login-card {
+            background: white; border-radius: 12px; padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            border: 1px solid #eaeaea; cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .login-card:hover {
+            transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+        }
+
+        .card-top { display: flex; align-items: flex-start; gap: 15px; margin-bottom: 15px; }
+        
+        .card-icon {
+            width: 44px; height: 44px; border-radius: 8px;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 20px;
+        }
+        .user-icon { background: #e8f5e9; color: #2e7d32; }
+        .admin-icon { background: #e3f2fd; color: #1976d2; }
+
+        .card-text h3 { font-size: 17px; color: #333; margin-bottom: 2px; }
+        .card-text .role-sub { font-size: 12px; color: #888; margin-bottom: 10px; }
+        .card-desc { font-size: 13px; color: #777; line-height: 1.5; margin-bottom: 15px; }
+
+        .card-btn {
+            width: 100%; padding: 12px; border: none; border-radius: 6px;
+            font-weight: 600; font-size: 14px; cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .card-btn:hover { opacity: 0.9; }
+
+        .btn-user { background: #1b5e20; color: white; }
+        .btn-admin { background: #1565c0; color: white; }
+
+        .or-divider {
+            display: flex; align-items: center; text-align: center; margin: 25px 0; color: #bbb; font-size: 13px;
+        }
+        .or-divider::before, .or-divider::after {
+            content: ''; flex: 1; border-bottom: 1px solid #ddd;
+        }
+        .or-divider:not(:empty)::before { margin-right: .5em; }
+        .or-divider:not(:empty)::after { margin-left: .5em; }
+
+        /* Login Form Setup */
+        #loginForm { display: none; }
+        #roleSelection { display: block; }
+        .back-btn { background: none; border: none; color: #555; cursor: pointer; font-size: 14px; margin-bottom: 20px; }
+        .back-btn:hover { text-decoration: underline; }
+
+        #loginForm h2 { color: #333; margin-bottom: 10px; font-size: 24px; }
+        #loginForm p { color: #666; margin-bottom: 25px; font-size: 14px; }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 6px; font-weight: 600; color: #444; font-size: 14px; }
+        .form-group input { width: 100%; padding: 10px 12px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+        .form-group input:focus { outline: none; border-color: #2a7bd6; }
+
+        .submit-btn {
+            width: 100%; padding: 12px; background: #2a7bd6; color: white;
+            border: none; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 10px; font-size: 15px;
+        }
+        .submit-btn:hover { background: #1e6bc0; }
+        
+        .footer-text { text-align: center; color: #aaa; font-size: 12px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="left-panel">
+        <div class="circle-1"></div>
+        <div class="circle-2"></div>
+        <div class="left-content">
+            <div class="sys-title">LIBRARY MANAGEMENT SYSTEM</div>
+            <div class="welcome-title">Welcome to the<br>Digital Library</div>
+            <div class="welcome-desc">
+                Manage books, members, and borrowings with ease.<br>Sign in with your role to access your personalized library portal.
+            </div>
+            
+            <div class="feature-boxes">
+                <div class="f-box">
+                    <span>📚</span> Books
+                </div>
+                <div class="f-box">
+                    <span>👥</span> Members
+                </div>
+                <div class="f-box">
+                    <span>📌</span> Borrowing
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="right-panel">
+        <div class="login-container">
+            
+            <!-- ROLE SELECTION -->
+            <div id="roleSelection">
+                <div class="select-text">SELECT YOUR ROLE TO CONTINUE</div>
+                
+                <div class="login-card" onclick="showLogin('User')">
+                    <div class="card-top">
+                        <div class="card-icon user-icon">📖</div>
+                        <div class="card-text">
+                            <h3>User Login</h3>
+                            <div class="role-sub">Library Members & Readers</div>
+                        </div>
+                    </div>
+                    <div class="card-desc">Browse our full book catalogue, borrow books, and track your reading activity.</div>
+                    <button class="card-btn btn-user">Go to User Login →</button>
+                </div>
+
+                <div class="or-divider">or</div>
+
+                <div class="login-card" onclick="showLogin('Admin')">
+                    <div class="card-top">
+                        <div class="card-icon admin-icon">🛡️</div>
+                        <div class="card-text">
+                            <h3>Admin Login</h3>
+                            <div class="role-sub">Librarians & Administrators</div>
+                        </div>
+                    </div>
+                    <div class="card-desc">Manage books, members, issue & return records, and generate reports.</div>
+                    <button class="card-btn btn-admin">Go to Admin Login →</button>
+                </div>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <div id="loginForm">
+                <button class="back-btn" onclick="showRoles()">← Back to roles</button>
+                <h2 id="loginTitle">Admin Login</h2>
+                <p>Welcome back! Please enter your details.</p>
+                
+                <div>
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="username" name="m_usr" placeholder="Enter username" autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="text" id="password" name="m_pwd" placeholder="Enter password" autocomplete="off" style="-webkit-text-security: disc;">
+                    </div>
+                    <button type="button" class="submit-btn" onclick="login()">Login</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        let currentRole = 'Admin';
+
+        function showLogin(role) {
+            if (role === 'Admin') {
+                window.location.href = "{{ url_for('admin_login') }}";
+            } else {
+                window.location.href = "{{ url_for('user') }}";
+            }
+        }
+
+        function showRoles() {
+            document.getElementById('roleSelection').style.display = 'block';
+            document.getElementById('loginForm').style.display = 'none';
+        }
+
+        function login() {
+            const user = document.getElementById("username").value;
+            const pass = document.getElementById("password").value;
+
+            if (user === "" || pass === "") {
+                alert("Please enter username and password");
+            } else {
+                if (currentRole === 'Admin') {
+                    window.location.href = "{{ url_for('admin') }}";
+                } else {
+                    window.location.href = "{{ url_for('index') }}"; 
+                }
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Project Presentation & Viva Guide</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; max-width: 900px; margin: 40px auto; padding: 20px; }
+        h1 { color: #2c3e50; text-align: center; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        h2 { color: #2980b9; margin-top: 30px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        h3 { color: #16a085; }
+        p { margin-bottom: 15px; }
+        ul, ol { margin-bottom: 20px; }
+        li { margin-bottom: 5px; }
+        .question { font-weight: bold; color: #c0392b; margin-top: 20px; }
+        .answer { background: #fef9e7; padding: 10px; border-left: 4px solid #f1c40f; margin-bottom: 15px; }
+        .highlight { background: #f4f6f7; padding: 10px; border-radius: 5px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+
+    <h1>Library Management System<br><small>Presentation & Viva Preparation Guide</small></h1>
+    <p><em>Instructions: You can copy all the text from this page and paste it directly into Microsoft Word, or Right-Click this file and choose "Open with -> Word".</em></p>
+
+    <h2>Part 1: Project Explanation for Presentation</h2>
+    
+    <h3>1. Introduction</h3>
+    <p>Good morning/afternoon everyone. My project is a <b>Library Management System</b> built as a web application. The core objective of this project is to digitize and automate the day-to-day operations of a library, making it easy for librarians to manage books, members, and book lending processes.</p>
+
+    <h3>2. Technology Stack Used</h3>
+    <ul>
+        <li><b>Backend Logic:</b> Python</li>
+        <li><b>Web Framework:</b> Flask (A lightweight Python web framework)</li>
+        <li><b>Database:</b> SQLite3 (A relational database built into Python for lightweight data storage)</li>
+        <li><b>Frontend Design:</b> HTML, CSS, JavaScript (for user interface and asynchronous actions like adding/deleting data without page reloads)</li>
+    </ul>
+
+    <h3>3. Database Architecture (The Tables)</h3>
+    <p>The system stores all data locally in a `library.db` file. The primary tables are:</p>
+    <ul>
+        <li><b>books:</b> Stores Book Title, Author, Category, ISBN, and calculates total Quantity vs Available Quantity.</li>
+        <li><b>members:</b> Stores Member Name, Email, Phone, Address, and Joined Date.</li>
+        <li><b>issues:</b> This is the most crucial table. It links a Book to a Member and tracks the Issue Date, Due Date, Return Date, Status (ISSUED, OVERDUE, or RETURNED), and dynamically calculates the Fine.</li>
+        <li><b>librarians:</b> Stores admin user credentials for logging into the dashboard.</li>
+    </ul>
+
+    <h3>4. Flow & Module Explanation (The "Output" Walkthrough)</h3>
+    <div class="highlight">
+        <ol>
+            <li><b>Login Module:</b> The project starts with a secure login page where the Admin/Librarian logs in.</li>
+            <li><b>Admin Dashboard:</b> Once logged in, the dashboard acts as the control center. It shows real-time statistics boxes: Total Books, Total Members, Books Currently Issued, and Overdue Books. It also has a table showing "Recent Activities" and a list of Overdue Books.</li>
+            <li><b>Manage Books:</b> A dedicated page to view all books. The librarian can click "Add Book" to insert a new title into the database. When a book is added, its "Available Quantity" matches the "Total Quantity". Books can also be edited or deleted here.</li>
+            <li><b>Manage Members:</b> Similar to books, the librarian can add, edit, or remove library members.</li>
+            <li><b>Issue/Return System (The Core Logic):</b>
+                <ul>
+                    <li><i>Issue:</i> The librarian selects a book and a member. The system checks if the book's <b>Available Quantity > 0</b>. If available, it creates an issue record, sets the Due Date, and decreases the Available Quantity by 1.</li>
+                    <li><i>Overdue Automation:</i> Every time the database is connected, a query runs in the background. It checks if today's date is greater than the Due Date. If yes, the status changes from 'ISSUED' to 'OVERDUE' automatically.</li>
+                    <li><i>Return:</i> When the member returns the book, the system marks the status as 'RETURNED', calculates the fine (₹2 per day past the due date using SQLite's built in date math), and increases the book's Available Quantity by 1.</li>
+                </ul>
+            </li>
+            <li><b>Reports Section:</b> Allows the admin to generate detailed tables (All Books, All Members, Issued Books, Overdue Books) which are perfect for auditing and printing.</li>
+        </ol>
+    </div>
+
+    <hr>
+
+    <h2>Part 2: Viva & Interview Questions with Solutions</h2>
+
+    <p class="question">Q1. Which framework did you use and why did you choose it over others like Django?</p>
+    <div class="answer"><b>Answer:</b> I used the <b>Flask</b> framework in Python. I chose Flask because it is a "micro-framework"—it is lightweight, explicitly simple, and very flexible. Since my Library Management System didn't require heavy built-in administrative panels or complex ORMs out-of-the-box like Django provides, Flask allowed me to write clean routing logic and use plain SQL queries to fully understand how the database interacts with my code.</div>
+
+    <p class="question">Q2. How is the database connected to the Python Code?</p>
+    <div class="answer"><b>Answer:</b> I am using Python's built-in <code>sqlite3</code> library. In my `library.py` file, I created a helper function called <code>get_db_connection()</code>. It locates `library.db` using absolute paths, creates a connection, and sets <code>conn.row_factory = sqlite3.Row</code> so we can access database columns by their names (like a dictionary) instead of just index numbers.</div>
+
+    <p class="question">Q3. How does your system calculate fines if a book is returned late?</p>
+    <div class="answer"><b>Answer:</b> The fine calculation is done directly at the database level using SQLite date functions. Specifically, the query calculates the difference in days using <code>julianday()</code>. The formula used is: <br><code>julianday('now') - julianday(due_date)</code>. <br>If the result is positive, it multiplies the delayed days by 2 (₹2 fine per day). If the book is returned on time, the MAX(0, difference) ensures the fine stays at ₹0.</div>
+
+    <p class="question">Q4. What happens under the hood when a Librarian issues a book to a user?</p>
+    <div class="answer"><b>Answer:</b> Three main things happen in a single transaction:
+        <ol>
+            <li>The system first checks the `books` table to ensure <code>available > 0</code>.</li>
+            <li>It inserts a new row into the `issues` table with the Book Name, Member Name, Issue Date (Today), and Due Date (Today + specified days), setting the status to 'ISSUED'.</li>
+            <li>It runs an <code>UPDATE</code> query on the `books` table to decrement the <code>available</code> quantity by 1.</li>
+        </ol>
+    </div>
+
+    <p class="question">Q5. How and when does a book's status change to "OVERDUE"?</p>
+    <div class="answer"><b>Answer:</b> To keep the system lightweight without needing background tasks (like Celery or Cron jobs), I placed an automatic update trigger inside the <code>get_db_connection()</code> function. Every time any page is loaded and a connection is made, it runs: <br>
+    <code>UPDATE issues SET status = 'OVERDUE' WHERE status = 'ISSUED' AND DATE('now') > due_date</code>. <br>
+    This instantly refreshes overdue statuses system-wide on the fly.</div>
+
+    <p class="question">Q6. Can a member borrow multiple books at once in your system?</p>
+    <div class="answer"><b>Answer:</b> No, there is a strict validation check built into the <code>/issue_book</code> route. Before issuing, the code counts how many books the member currently has with the status 'ISSUED' or 'OVERDUE'. If the count is > 0, it rejects the new issue request and returns an error: "Member must return currently issued books before borrowing another."</div>
+
+    <p class="question">Q7. What HTTP Methods are you using and why?</p>
+    <div class="answer"><b>Answer:</b> I am using two primary HTTP methods:
+        <ol>
+            <li><b>GET:</b> Used for rendering HTML pages and retrieving data (like viewing the Dashboard or the Books page).</li>
+            <li><b>POST:</b> Used when submitting data that modifies the database. For example, my endpoints <code>/add_book</code>, <code>/update_book</code>, <code>/delete_book</code>, and <code>/issue_book</code> all use the POST method to securely accept JSON data from the frontend JavaScript.</li>
+        </ol>
+    </div>
+
+    <p class="question">Q8. How did you handle errors/exceptions in your backend?</p>
+    <div class="answer"><b>Answer:</b> Every route endpoint is wrapped in a <code>try...except Exception as e</code> block. If any database query fails (like a missing column or bad connection), the exception is caught, and the system either safely returns an empty list `[]` to the HTML template so the page doesn't crash, or it returns a JSON response <code>{'status': 'error', 'message': str(e)}</code> which the frontend reads and alerts the user.</div>
+
+    <p class="question">Q9. How does the frontend communicate with your Flask backend without reloading the page?</p>
+    <div class="answer"><b>Answer:</b> I used asynchronous JavaScript (specifically the <code>fetch()</code> API) to send JSON POST requests to the Flask routes. Once the server processes the data and sends back a success JSON response, JavaScript automatically reloads the page (using <code>location.reload()</code>) or updates the DOM so the user sees the changes instantly.</div>
+
+    <hr>
+    
+    <h2>Preparation Checklist for Your Demo:</h2>
+    <ul>
+        <li>✅ Make sure you have added at least 3 dummy Books and 2 dummy Members to the system.</li>
+        <li>✅ Issue one book with a long due date so it shows as "ISSUED".</li>
+        <li>✅ Issue another book, then use DB Browser to manually change the <code>due_date</code> to a past date (e.g., '2024-01-01'). Refresh your dashboard to watch it magically turn into "OVERDUE" and see the fine calculating! This always impresses examiners.</li>
+        <li>✅ Be prepared to open up `library.py` and point out the <code>get_db_connection()</code> function and your <code>@app.route</code> endpoints.</li>
+    </ul>
+
+</body>
+</html>

@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Library Management System</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      margin: 0;
+      background: #f4f6f9;
+    }
+
+    /* HEADER */
+    .header {
+      background: #fff;
+      padding: 15px;
+      font-size: 22px;
+      font-weight: bold;
+      color: #2b7cd3;
+      border-bottom: 1px solid #ccc;
+    }
+
+    /* LAYOUT */
+    .container {
+      display: flex;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      box-sizing: border-box;
+      width: 220px;
+      min-height: 100vh;
+      background: #ffffff;
+      border-right: 1px solid #ddd;
+      padding: 15px;
+    }
+
+    .sidebar a {
+      box-sizing: border-box;
+      display: block;
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #ddd;
+      background: #fff;
+      color: black;
+      text-decoration: none;
+      text-align: left;
+      border-radius: 5px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .sidebar a:hover {
+      background: #e3f2fd;
+    }
+
+    /* MAIN */
+    .main {
+      flex: 1;
+      padding: 20px;
+    }
+
+    h2 {
+      text-align: center;
+      color: #2b7cd3;
+    }
+
+    .top-actions {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .top-actions input {
+      padding: 5px;
+      width: 200px;
+    }
+
+    .top-actions button {
+      padding: 6px 10px;
+      margin-left: 5px;
+      cursor: pointer;
+    }
+
+    /* TABLE */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+    }
+
+    th,
+    td {
+      padding: 8px;
+      border: 1px solid #ccc;
+      text-align: left;
+    }
+
+    th {
+      background: #eee;
+    }
+
+    .selected {
+      background: #cce5ff !important;
+    }
+
+    /* MODAL */
+    .modal {
+      display: none;
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    .modal-content {
+      background: #fff;
+      width: 400px;
+      margin: 8% auto;
+      padding: 20px;
+      border-radius: 6px;
+    }
+
+    .modal-content input,
+    .modal-content textarea {
+      width: 100%;
+      padding: 6px;
+      margin-bottom: 10px;
+    }
+
+    .modal-content button {
+      padding: 6px 10px;
+      margin-right: 5px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="header" style="display: flex; justify-content: space-between; align-items: center;">
+    <div>Library Management System</div>
+    <button onclick="logout()"
+      style="background: #ff4d4d; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer;">Logout</button>
+  </div>
+
+  <div class="container">
+
+    <div class="sidebar">
+      <a href="{{ url_for('admin') }}">🏠 Dashboard</a>
+      <a href="{{ url_for('books') }}">📚 Books</a>
+      <a href="{{ url_for('members') }}">👥 Members</a>
+      <a href="{{ url_for('issues') }}">📖 Issue/Return</a>
+      <a href="{{ url_for('librarians') }}">👤 Librarians</a>
+      <a href="{{ url_for('report') }}">📊 Reports</a>
+    </div>
+
+    <div class="main">
+
+      <h2>Members Management</h2>
+
+      <div class="top-actions">
+        <div>
+          Search:
+          <input type="text" id="searchInput" onkeyup="searchMember()">
+        </div>
+
+        <div>
+          <button onclick="openAdd()">Add Member</button>
+          <button onclick="editMember()">Edit Member</button>
+          <button onclick="deleteMember()">Delete Member</button>
+          <button onclick="refreshTable()">Refresh</button>
+        </div>
+      </div>
+
+      <table id="memberTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Address</th>
+            <th>Joined Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for member in members %}
+          <tr data-id="{{ member.id }}">
+            <td>{{ member.id }}</td>
+            <td>{{ member.name }}</td>
+            <td>{{ member.email }}</td>
+            <td>{{ member.phone }}</td>
+            <td>{{ member.address }}</td>
+            <td>{{ member.joined_date }}</td>
+            <td>{{ member.status }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+
+  <!-- ADD MODAL -->
+  <div class="modal" id="addModal">
+    <div class="modal-content">
+      <h3>Add Member</h3>
+      <input type="text" id="memberName" placeholder="Name">
+      <input type="email" id="memberEmail" placeholder="Email">
+      <input type="text" id="memberPhone" placeholder="Phone">
+      <textarea id="memberAddress" placeholder="Address"></textarea>
+      <button onclick="saveMember()">Save Member</button>
+      <button onclick="closeAdd()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div class="modal" id="editModal">
+    <div class="modal-content">
+      <h3>Edit Member</h3>
+      <input type="text" id="editName">
+      <input type="email" id="editEmail">
+      <input type="text" id="editPhone">
+      <textarea id="editAddress"></textarea>
+      <button onclick="updateMember()">Update Member</button>
+      <button onclick="closeEdit()">Cancel</button>
+
+    </div>
+  </div>
+
+  <script>
+    function logout() {
+      window.location.href = "{{ url_for('login') }}";
+    }
+
+    function goToBook() {
+      window.location.href = "{{ url_for('books') }}";
+    }
+
+    let selectedRow = null;
+
+    /* Row selection */
+    document.getElementById("memberTable").addEventListener("click", function (e) {
+      let rows = this.getElementsByTagName("tr");
+      for (let i = 0; i < rows.length; i++) {
+        rows[i].classList.remove("selected");
+      }
+      let target = e.target;
+      while (target && target.nodeName !== "TR") {
+        target = target.parentNode;
+      }
+      if (target && target.parentNode.nodeName === 'TBODY') {
+        selectedRow = target;
+        selectedRow.classList.add("selected");
+      }
+    });
+
+    /* ADD */
+    function openAdd() {
+      document.getElementById("addModal").style.display = "block";
+    }
+
+    function closeAdd() {
+      document.getElementById("addModal").style.display = "none";
+    }
+
+    function saveMember() {
+      let name = document.getElementById("memberName").value;
+      let email = document.getElementById("memberEmail").value;
+      let phone = document.getElementById("memberPhone").value;
+      let address = document.getElementById("memberAddress").value;
+
+      if (name == "" || email == "" || phone == "" || address == "") {
+        alert("Fill all fields");
+        return;
+      }
+
+      fetch('/add_member', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, phone, address })
+      }).then(res => res.json()).then(data => {
+        if (data.status === 'success') {
+          location.reload();
+        }
+      });
+    }
+
+    /* EDIT */
+    function editMember() {
+      if (!selectedRow) {
+        alert("Select a member first");
+        return;
+      }
+
+      document.getElementById("editName").value = selectedRow.cells[1].innerHTML;
+      document.getElementById("editEmail").value = selectedRow.cells[2].innerHTML;
+      document.getElementById("editPhone").value = selectedRow.cells[3].innerHTML;
+      document.getElementById("editAddress").value = selectedRow.cells[4].innerHTML;
+
+      document.getElementById("editModal").style.display = "block";
+    }
+
+    function closeEdit() {
+      document.getElementById("editModal").style.display = "none";
+    }
+
+    function updateMember() {
+      let name = document.getElementById("editName").value;
+      let email = document.getElementById("editEmail").value;
+      let phone = document.getElementById("editPhone").value;
+      let address = document.getElementById("editAddress").value;
+      let id = selectedRow.getAttribute('data-id');
+
+      fetch('/update_member', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, name, email, phone, address })
+      }).then(res => res.json()).then(data => {
+        if (data.status === 'success') {
+          location.reload();
+        }
+      });
+    }
+
+    /* DELETE */
+    function deleteMember() {
+      if (!selectedRow) {
+        alert("Select a member first");
+        return;
+      }
+      let id = selectedRow.getAttribute('data-id');
+      if (confirm("Are you sure?")) {
+        fetch('/delete_member', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id })
+        }).then(res => res.json()).then(data => {
+          if (data.status === 'success') {
+            location.reload();
+          }
+        });
+      }
+    }
+
+    /* SEARCH */
+    function searchMember() {
+      let input = document.getElementById("searchInput").value.toLowerCase();
+      let rows = document.getElementById("memberTable").getElementsByTagName("tr");
+
+      for (let i = 1; i < rows.length; i++) {
+        let text = rows[i].innerText.toLowerCase();
+        rows[i].style.display = text.includes(input) ? "" : "none";
+      }
+    }
+
+    /* REFRESH */
+    function refreshTable() {
+      document.getElementById("searchInput").value = "";
+      searchMember();
+    }
+
+  </script>
+
+</body>
+
+</html>

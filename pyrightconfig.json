@@ -1,0 +1,10 @@
+{
+    "extraPaths": [
+        "C:/Users/Poonam/AppData/Roaming/Python/Python314/site-packages",
+        "."
+    ],
+    "reportMissingImports": "none",
+    "reportMissingModuleSource": "none",
+    "venvPath": ".",
+    "venv": ".venv"
+}
